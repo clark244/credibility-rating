@@ -54,7 +54,7 @@ footer{flex-direction:column;gap:4px}}.vbar{display:flex;align-items:center;gap:
 .grid>div.phide{display:none!important}
 .grid>div.gone{display:none!important}
 body.vsum .grid>div.span2{grid-column:span 2}
-.cmp.vary{font-size:12px;color:var(--gray)}
+.cmp.vary{font-size:12px;color:var(--gray);display:block}.plink{all:unset;cursor:pointer;color:var(--cobalt);text-decoration:underline;text-underline-offset:2px}.plink:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
 .cmp.pnote{font-size:12px;color:#4a4552;display:flex;align-items:center;gap:4px;flex-wrap:wrap}.cmp.pnote b{color:var(--navy);font-weight:600}
 .ptog{all:unset;cursor:pointer;display:inline-block;white-space:nowrap;width:fit-content;margin-top:6px;border:1px solid var(--tint3);background:#fff;border-radius:12px;padding:1px 9px;font-family:Commissioner,sans-serif;font-size:11.5px;font-weight:500;color:var(--cobalt)}
 .ptog:focus-visible{outline:2px solid var(--cobalt);outline-offset:2px}
@@ -119,7 +119,7 @@ function witCell(v,d0,key,href){const w=document.createElement('div');w.classNam
  m.addEventListener('click',e=>{e.stopPropagation();const o=w.classList.toggle('open');if(o)WOPEN.add(key);else WOPEN.delete(key);m.setAttribute('aria-expanded',o?'true':'false');m.textContent=o?'Less ▴':'More ▾';});
  w.appendChild(m);w.appendChild(x);return w;}
 
-const PCLOSED=new Set();
+const PCLOSED=new Set(V.filter(v=>v.prods).map(v=>v.name));
 const PSLINES=(p,i)=>{const L=[[STATE(p.ms[i][0]),STEP[i][1]]];if(p.ms[i][1])L.push(['Basis for this product',p.ms[i][1]]);L.mon=true;return L;};
 const lvOf=x=>SL[x[0].split(/[ ,]/)[0]]||0;
 function topProd(v){let b=null,bl=-1;v.prods.forEach(p=>{const l=Math.max(...p.str.map(lvOf));if(l>bl){bl=l;b=p;}});return [b,bl];}
@@ -135,8 +135,8 @@ function prodRows(v){const closed=PCLOSED.has(v.name);v.prods.forEach(p=>{const 
  cells.forEach(c=>{c.classList.add('prow');c.dataset.pv=v.name;if(closed)c.classList.add('phide');selCell(c,v);grid.appendChild(c);});});}
 function prodCompany(v,a,str,com,im){
  {const [tp,tl]=topProd(v);[...str.querySelectorAll(':scope>.cmp,:scope>.bmk')].forEach(x=>x.remove());const cs=document.createElement('div');cs.className='cmp pnote';cs.appendChild(document.createTextNode('Rated by product. Strongest: '));const lv=tp.str.find(x=>lvOf(x)===tl)[0];cs.appendChild(ball(tl,lv));const b=document.createElement('b');b.textContent=' '+lv.split(/[ ,]/)[0];cs.appendChild(b);cs.appendChild(document.createTextNode(' ('+tp.pn.toLowerCase()+')'));str.insertBefore(cs,str.firstChild);}
- {[...com.querySelectorAll(':scope>.cmp')].forEach(x=>x.remove());const cc=document.createElement('div');cc.className='cmp vary';cc.textContent='Varies by product — see below';com.insertBefore(cc,com.firstChild);com.classList.add('span2');im.classList.add('gone');}
- {const open=!PCLOSED.has(v.name);const b=document.createElement('button');b.type='button';b.className='ptog';b.setAttribute('aria-expanded',String(open));b.appendChild(document.createTextNode(v.prods.length+' products '));const c=document.createElement('span');c.className='car';c.setAttribute('aria-hidden','true');c.textContent='▾';b.appendChild(c);b.addEventListener('click',e=>{e.stopPropagation();const o=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!o));if(o)PCLOSED.add(v.name);else PCLOSED.delete(v.name);document.querySelectorAll('.grid>div.prow').forEach(x=>{if(x.dataset.pv===v.name)x.classList.toggle('phide',o);});});a.appendChild(b);}}
+ {[...com.querySelectorAll(':scope>.cmp')].forEach(x=>x.remove());const cc=document.createElement('div');cc.className='cmp vary';cc.appendChild(document.createTextNode('Varies by product — '));const lk=document.createElement('button');lk.type='button';lk.className='plink';lk.textContent='see below';cc.appendChild(lk);com.insertBefore(cc,com.firstChild);com.classList.add('span2');im.classList.add('gone');v._plink=lk;}
+ {const open=!PCLOSED.has(v.name);const b=document.createElement('button');b.type='button';b.className='ptog';b.setAttribute('aria-expanded',String(open));b.appendChild(document.createTextNode(v.prods.length+' products '));const c=document.createElement('span');c.className='car';c.setAttribute('aria-hidden','true');c.textContent='▾';b.appendChild(c);const setOpen=o=>{hide();b.setAttribute('aria-expanded',String(o));v._plink.setAttribute('aria-expanded',String(o));if(o)PCLOSED.delete(v.name);else PCLOSED.add(v.name);document.querySelectorAll('.grid>div.prow').forEach(x=>{if(x.dataset.pv===v.name)x.classList.toggle('phide',!o);});};b.addEventListener('click',e=>{e.stopPropagation();setOpen(b.getAttribute('aria-expanded')!=='true');});v._plink.setAttribute('aria-expanded',String(open));v._plink.addEventListener('click',e=>{e.stopPropagation();setOpen(true);});a.appendChild(b);}}
 const SKEY={
  name:v=>v.name,
  share:v=>v.ok/v.ev,
